@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinemateca Pessoal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Karla:wght@400;700&family=Orbitron:wght@700&family=Rye&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<style>
+:root{--bg:#09090b;--panel:#141418;--fg:#f3ebd8;--a:#e3b04b;--b:#a8232b;--fd:'Bebas Neue',Impact,sans-serif;--mut:color-mix(in srgb,var(--fg) 62%,transparent);--line:color-mix(in srgb,var(--fg) 14%,transparent)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Karla,sans-serif;transition:background .6s,color .6s;overflow-x:hidden}
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 50% -8%,color-mix(in srgb,var(--a) 24%,transparent),transparent 70%)}
+body[data-fx=scifi] #fx{background:radial-gradient(ellipse 70% 45% at 50% -8%,#19e6ff33,transparent 70%),repeating-linear-gradient(90deg,#19e6ff14 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,#19e6ff14 0 1px,transparent 1px 64px)}
+body[data-fx=terror] #fx{background:radial-gradient(ellipse 60% 40% at 50% -10%,#7a000a55,transparent 70%),radial-gradient(ellipse at center,transparent 35%,#000 105%);animation:flick 7s infinite}
+body[data-fx=west] #fx{background:radial-gradient(ellipse 70% 45% at 50% -8%,#c98f4a44,transparent 70%),repeating-linear-gradient(0deg,#ffffff07 0 2px,transparent 2px 5px)}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.55}95%{opacity:.9}97%{opacity:.4}}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero{position:relative;padding:54px 6vw 34px;text-align:center}
+.hero::before,.hero::after{content:"";position:absolute;left:0;right:0;height:14px;background:radial-gradient(circle,var(--a) 3px,transparent 4px) 0 0/30px 14px repeat-x;filter:drop-shadow(0 0 5px var(--a));animation:bulbs 1.6s steps(2) infinite}
+.hero::before{top:12px}.hero::after{bottom:0;animation-delay:.8s}
+@keyframes bulbs{50%{opacity:.35}}
+.eyebrow{letter-spacing:.5em;font-size:12px;color:var(--a);text-transform:uppercase}
+h1{font:400 clamp(52px,11vw,150px)/.9 var(--fd);margin:10px 0 6px;color:var(--fg);text-shadow:0 0 40px color-mix(in srgb,var(--a) 55%,transparent)}
+h1 em{font-style:normal;color:var(--a)}
+.tag{font:italic 20px/1.4 'Playfair Display',Georgia,serif;color:var(--mut);margin:0 auto;max-width:44ch}
+.dna{max-width:68ch;margin:22px auto 0;padding:16px 22px;border:1px solid var(--line);border-left:3px solid var(--a);text-align:left;background:color-mix(in srgb,var(--panel) 80%,transparent)}
+.dna b{color:var(--a)}
+.bar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:12px 4vw;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.chip,select,.clear{font:700 13px Karla;letter-spacing:.06em;text-transform:uppercase;background:transparent;color:var(--fg);border:1px solid var(--line);padding:7px 14px;cursor:pointer;transition:.2s}
+.chip:hover,.clear:hover{border-color:var(--a);color:var(--a)}
+.chip.on{background:var(--a);color:var(--bg);border-color:var(--a);box-shadow:0 0 18px color-mix(in srgb,var(--a) 50%,transparent)}
+select{background:var(--panel)}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+main{max-width:1280px;margin:0 auto;padding:28px 4vw 60px;display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px}
+.kpi{position:relative;padding:18px 20px;background:var(--panel);border:1px dashed var(--line);text-align:center}
+.kpi::before,.kpi::after{content:"";position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--bg);border:1px dashed var(--line)}
+.kpi::before{left:-8px}.kpi::after{right:-8px}
+.kpi b{display:block;font:400 clamp(44px,5vw,64px)/1 var(--fd);color:var(--a)}
+.kpi span{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.card{background:var(--panel);border:1px solid var(--line);padding:20px 22px;position:relative}
+.card h2{font:400 28px/1 var(--fd);letter-spacing:.05em;margin:0 0 4px;color:var(--fg)}
+.card h2::after{content:"";display:block;width:44px;height:2px;background:var(--a);margin:8px 0 14px}
+.w4{grid-column:span 4}.w5{grid-column:span 5}.w6{grid-column:span 6}.w7{grid-column:span 7}.w8{grid-column:span 8}.w12{grid-column:1/-1}
+@media(max-width:900px){.w4,.w5,.w6,.w7,.w8{grid-column:1/-1}}
+.cv{position:relative;height:270px}
+.note{font-size:13px;color:var(--mut);margin:0}
+.row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;width:100%;position:relative;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--fg);padding:8px 4px;font:inherit;cursor:pointer}
+.row i{font:400 22px var(--fd);color:var(--a);font-style:normal}
+.row b{font-size:14px;color:var(--mut)}
+.row u{position:absolute;left:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 0 8px var(--a)}
+.row:hover span,.row.on span{color:var(--a)}.row.on{background:color-mix(in srgb,var(--a) 10%,transparent)}
+#d3{height:420px}
+footer{text-align:center;padding:0 6vw 40px;color:var(--mut);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.film{display:flex;align-items:center;max-width:1180px;margin:24px auto 6px}
+.reel{flex:0 0 auto;width:clamp(54px,9vw,112px);color:var(--a);animation:spin 16s linear infinite;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--a) 40%,transparent))}
+.reel.r{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.strip{flex:1;min-width:0;display:flex;gap:10px;padding:22px 12px;background:#0b0a09;overflow-x:auto;scrollbar-width:none;position:relative}
+.strip::before,.strip::after{content:"";position:absolute;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,#d9cfbb 0 10px,transparent 10px 24px)}
+.strip::before{top:7px}.strip::after{bottom:7px}
+.fr{flex:1 0 158px;margin:0;position:relative;aspect-ratio:4/3;border:2px solid #1f1b16;background:#000;overflow:hidden}
+.fr svg,.fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.fr:hover svg,.fr:hover img{transform:scale(1.06)}
+.fr figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 5px;font:400 15px/1 var(--fd);letter-spacing:.08em;text-align:center;color:#f3ebd8;background:linear-gradient(transparent,#000d)}
+.fr figcaption small{display:block;font:700 10px Karla;letter-spacing:.2em;color:var(--a);margin-top:3px}
+.fr img{opacity:0;transition:opacity 1.4s}
+.fr.ok img{opacity:1;filter:var(--g);animation:kb 18s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes kb{from{transform:scale(1.03) translate(0,0)}to{transform:scale(1.16) translate(-2.5%,-2%)}}
+.fr .ph{position:absolute;inset:0;display:grid;place-items:center;padding:8px;text-align:center;font:400 clamp(18px,2vw,26px)/1.05 var(--fd);letter-spacing:.08em;color:color-mix(in srgb,var(--a) 70%,transparent);background:radial-gradient(circle at 50% 35%,#2a2420,#0a0908)}
+.fr::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 46px #000d;pointer-events:none;z-index:2}
+.fr figcaption{z-index:3}
+.strip .gr{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:.2;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr .5s steps(4) infinite}
+@keyframes gr{25%{background-position:-30px 20px}50%{background-position:20px -40px}75%{background-position:-50px -10px}}
+.strip .sc{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,transparent 18%,#fff3 18.2%,transparent 18.5%,transparent 63%,#fff2 63.2%,transparent 63.4%);animation:sc 3.5s steps(6) infinite}
+@keyframes sc{0%{transform:translateX(0)}50%{transform:translateX(24%)}100%{transform:translateX(-14%)}}
+.strip{animation:proj 6s infinite}
+@keyframes proj{0%,100%{filter:brightness(1)}47%{filter:brightness(1.08)}50%{filter:brightness(.88)}53%{filter:brightness(1.04)}}
+</style></head><body>
+<div id="fx"></div>
+<header class="hero">
+ <div class="eyebrow">Uma sessão personalizada</div>
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="reel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0b0a09" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="50" r="9" fill="currentColor"/><g fill="#09090b" stroke="currentColor" stroke-width="2"><circle cx="50" cy="24" r="9"/><circle cx="74.7" cy="42" r="9"/><circle cx="65.3" cy="71" r="9"/><circle cx="34.7" cy="71" r="9"/><circle cx="25.3" cy="42" r="9"/></g></symbol></svg><h1 class="sr">Cinemateca Pessoal</h1><div class="film"><svg class="reel" aria-hidden="true"><use href="#reel"/></svg><div class="strip"><figure class="fr" data-slug="metropolis" style="--g:grayscale(1) contrast(1.15);--d:-0s"><div class="ph">Metropolis</div><img alt="Cena de Metropolis" decoding="async"><figcaption>Metropolis<small>1927</small></figcaption></figure><figure class="fr" data-slug="tres-homens" style="--g:sepia(.55) saturate(1.3) contrast(1.05);--d:-3s"><div class="ph">Três Homens em Conflito</div><img alt="Cena de Três Homens em Conflito" decoding="async"><figcaption>Três Homens em Conflito<small>1966</small></figcaption></figure><figure class="fr" data-slug="poderoso-chefao" style="--g:sepia(.45) brightness(.9) contrast(1.15);--d:-6s"><div class="ph">O Poderoso Chefão</div><img alt="Cena de O Poderoso Chefão" decoding="async"><figcaption>O Poderoso Chefão<small>1972</small></figcaption></figure><figure class="fr" data-slug="blade-runner" style="--g:saturate(1.25) contrast(1.12);--d:-9s"><div class="ph">Blade Runner</div><img alt="Cena de Blade Runner" decoding="async"><figcaption>Blade Runner<small>1982</small></figcaption></figure><figure class="fr" data-slug="clube-da-luta" style="--g:saturate(.7) contrast(1.25);--d:-12s"><div class="ph">Clube da Luta</div><img alt="Cena de Clube da Luta" decoding="async"><figcaption>Clube da Luta<small>1999</small></figcaption></figure><div class="gr"></div><div class="sc"></div></div><svg class="reel r" aria-hidden="true"><use href="#reel"/></svg></div>
+ <p class="tag" id="tag"></p>
+ <div class="dna" id="dna"></div>
+</header>
+<nav class="bar"><span id="gen"></span><select id="dec" aria-label="Década"></select><select id="yr" aria-label="Ano em que assistiu"></select><button class="clear" id="clr">Limpar filtros</button></nav>
+<main>
+ <section class="kpis" id="kpis"></section>
+ <div class="card w7"><h2>Décadas</h2><p class="note">Quando os filmes que você viu foram lançados.</p><div class="cv"><canvas id="c1"></canvas></div></div>
+ <div class="card w5"><h2>Gêneros</h2><p class="note">Clique nos botões do topo para mudar o tema.</p><div class="cv"><canvas id="c2"></canvas></div></div>
+ <div class="card w12"><h2>Sua linha do tempo</h2><p class="note">Títulos assistidos por ano.</p><div class="cv"><canvas id="c3"></canvas></div></div>
+ <div class="card w6"><h2>Diretores favoritos</h2><p class="note">Clique em um nome para filtrar tudo por ele.</p><div id="r1"></div></div>
+ <div class="card w6"><h2>Atores e atrizes</h2><p class="note">Clique em um nome para filtrar tudo por ele.</p><div id="r2"></div></div>
+ <div class="card w4"><h2>Países</h2><div id="r3"></div></div>
+ <div class="card w8"><h2>Mapa 3D da sessão</h2><p class="note">Lançamento × ano assistido × duração. Arraste para girar.</p><div id="d3"></div></div>
+</main>
+<footer>Dados da sua planilha, completados pelo TMDB. Imagens do cabeçalho e dados técnicos: TMDB. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</footer>
+<script>
+const TH={
+Todos:{c:['#09090b','#141418','#f3ebd8','#e3b04b','#a8232b'],f:"'Bebas Neue'",t:'Cada sessão conta um pedaço da sua história.'},
+'Ficção científica':{c:['#020712','#0a1424','#d7f3ff','#19e6ff','#7a5cff'],f:"'Orbitron'",t:'Viaje pelo futuro que você já assistiu.',fx:'scifi'},
+Terror:{c:['#000000','#0e0405','#d9cfcf','#c4121a','#5a0a0e'],f:"'Bebas Neue'",t:'Nem toda sessão termina quando as luzes acendem.',fx:'terror'},
+Faroeste:{c:['#1a1007','#2a1c0d','#f0dfbf','#d39b52','#8a5a2b'],f:"'Rye'",t:'Poeira, duelo e um horizonte sem fim.',fx:'west'},
+Romance:{c:['#14060e','#25101b','#ffe3ee','#ff5d9e','#c8326e'],f:"'Playfair Display'",t:'Amores que a tela tornou eternos.'},
+Comédia:{c:['#13100a','#221c0d','#fff6d6','#ffd23f','#ff7a2f'],f:"'Bebas Neue'",t:'Rir também é coisa séria.'},
+Animação:{c:['#0c0919','#191430','#f3eeff','#ff9f43','#7c5cff'],f:"'Bebas Neue'",t:'Desenhos que ganharam vida.'},
+Ação:{c:['#110703','#211108','#ffe9d6','#ff6a1a','#d62828'],f:"'Bebas Neue'",t:'Adrenalina em 24 quadros por segundo.'},
+Suspense:{c:['#040a0b','#0c1a1c','#dcefee','#3fb8af','#2a6f7a'],f:"'Bebas Neue'",t:'Prenda a respiração.'},
+Crime:{c:['#0a0a08','#18170f','#eee8c8','#c9b037','#6d1f1f'],f:"'Bebas Neue'",t:'Becos, segredos e culpados.'},
+Guerra:{c:['#0b0e07','#1a2010','#e4e8d2','#8aa04a','#5b6b2e'],f:"'Bebas Neue'",t:'Histórias do front e do que sobra depois.'},
+Fantasia:{c:['#0a0713','#17112a','#efe6ff','#b48cff','#4cc9b0'],f:"'Playfair Display'",t:'Outros mundos, a um clique de distância.'},
+Drama:{c:['#0d0808','#1c1112','#f1e4e0','#d9826a','#8c2f3a'],f:"'Playfair Display'",t:'O cinema que mexe com a gente.'},
+Aventura:{c:['#07100d','#10201a','#e6f4ea','#e3b04b','#2f9e7a'],f:"'Bebas Neue'",t:'A estrada é metade da história.'},
+Documentário:{c:['#0c0c0c','#181818','#eaeaea','#9aa5b1','#5c6670'],f:"'Bebas Neue'",t:'A realidade também é um roteiro.'}};
+let D=[],S={g:'Todos',d:'',y:'',dir:'',act:''},ch={};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const top=(a,n)=>{const m={};a.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,n)};
+function theme(){const t=TH[S.g]||TH.Todos,r=document.documentElement.style;['bg','panel','fg','a','b'].forEach((k,i)=>r.setProperty('--'+k,t.c[i]));
+ r.setProperty('--fd',t.f+",'Bebas Neue',Impact,sans-serif");document.body.dataset.fx=t.fx||'';
+ Chart.defaults.color=t.c[2]+'bb';Chart.defaults.borderColor=t.c[2]+'1f';Chart.defaults.font.family='Karla';return t}
+function chart(id,type,labels,data,t){ch[id]&&ch[id].destroy();const a=t.c[3],b=t.c[4];
+ const bg=type==='doughnut'?labels.map((_,i)=>(i%2?b:a)+['ff','d0','a0','78'][(i>>1)%4]):type==='bar'?a:a+'33';
+ ch[id]=new Chart($(id),{type,data:{labels,datasets:[{data,backgroundColor:bg,borderColor:type==='line'?a:type==='doughnut'?t.c[1]:'transparent',borderWidth:type==='doughnut'?3:2,borderRadius:3,fill:type==='line',tension:.35,pointRadius:0,pointHoverRadius:5}]},
+ options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:type==='doughnut',position:'bottom',labels:{boxWidth:10}}},scales:type==='doughnut'?{}:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0}}}}})}
+function rank(id,key,items){const mx=items[0]?items[0][1]:1;
+ $(id).innerHTML=items.map(([n,c],i)=>`<button class="row${S[key]===n?' on':''}" ${key==='pais'?'disabled':''} data-k="${key}" data-v="${esc(n)}"><i>${String(i+1).padStart(2,'0')}</i><span>${esc(n)}</span><b>${c}</b><u style="width:${c/mx*100}%"></u></button>`).join('')||'<p class="note">Sem dados para este filtro.</p>'}
+function render(){const t=theme(),[bg,pn,fg,a,b]=t.c;
+ const R=D.filter(x=>(S.g==='Todos'||x.g===S.g)&&(!S.d||x.d==S.d)&&(!S.y||x.dt.slice(0,4)===S.y)&&(!S.dir||x.dir.includes(S.dir))&&(!S.act||x.el.includes(S.act)));
+ const films=R.filter(x=>x.tp!=='Série'&&x.m),hrs=Math.round(films.reduce((s,x)=>s+x.m,0)/60);
+ const dirs=top(R.flatMap(x=>x.dir),10),acts=top(R.flatMap(x=>x.el),10),pais=top(R.flatMap(x=>x.p),8),gn=top(R.map(x=>x.g),8),dc=top(R.map(x=>x.d),99).sort((x,y)=>x[0]-y[0]);
+ const nd=new Set(R.flatMap(x=>x.dir)).size,na=new Set(R.flatMap(x=>x.el)).size,np=new Set(R.flatMap(x=>x.p)).size;
+ $('tag').textContent=t.t;
+ const fav=top(R.map(x=>x.d),1)[0];
+ $('dna').innerHTML=R.length?`Você assistiu <b>${R.length.toLocaleString('pt-BR')}</b> títulos de <b>${nd}</b> diretores${S.g==='Todos'&&gn[0]?`, com <b>${esc(gn[0][0])}</b> como gênero dominante`:''}${fav?`. Sua década favorita é a de <b>${fav[0]}</b>`:''}${dirs[0]?` e o diretor que mais volta à sua tela é <b>${esc(dirs[0][0])}</b> (${dirs[0][1]})`:''}.`:'Nenhum título para esta combinação de filtros.';
+ $('kpis').innerHTML=[[R.length.toLocaleString('pt-BR'),'títulos'],[hrs.toLocaleString('pt-BR'),'horas de filmes'],[nd,'diretores'],[na,'atores e atrizes'],[np,'países']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+ chart('c1','bar',dc.map(x=>x[0]+'s'),dc.map(x=>x[1]),t);chart('c2','doughnut',gn.map(x=>x[0]),gn.map(x=>x[1]),t);
+ const yy=top(R.map(x=>x.dt.slice(0,4)),99).sort((x,y)=>x[0]-y[0]);chart('c3','line',yy.map(x=>x[0]),yy.map(x=>x[1]),t);
+ rank('r1','dir',dirs);rank('r2','act',acts);rank('r3','pais',pais);
+ Plotly.react('d3',[{type:'scatter3d',mode:'markers',x:films.map(x=>x.a),y:films.map(x=>+x.dt.slice(0,4)),z:films.map(x=>x.m),text:films.map(x=>x.t),
+  hovertemplate:'%{text}<br>lançado em %{x} · visto em %{y} · %{z} min<extra></extra>',marker:{size:3.2,opacity:.9,color:films.map(x=>x.m),colorscale:[[0,b],[1,a]]}}],
+  {paper_bgcolor:'rgba(0,0,0,0)',margin:{l:0,r:0,t:0,b:0},font:{color:fg},scene:{bgcolor:'rgba(0,0,0,0)',xaxis:{title:'lançamento',gridcolor:fg+'33'},yaxis:{title:'assistido',gridcolor:fg+'33'},zaxis:{title:'minutos',gridcolor:fg+'33'},camera:{eye:{x:1.6,y:1.6,z:.9}}}},{responsive:true,displaylogo:false})}
+function chips(){const gs=['Todos',...top(D.map(x=>x.g),12).map(x=>x[0])];
+ $('gen').innerHTML=gs.map(g=>`<button class="chip${g===S.g?' on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join(' ')}
+document.addEventListener('click',e=>{const c=e.target.closest('.chip'),r=e.target.closest('.row');
+ if(c){S.g=c.dataset.g;chips();render()}else if(r&&!r.disabled){S[r.dataset.k]=S[r.dataset.k]===r.dataset.v?'':r.dataset.v;render()}});
+$('clr').onclick=()=>{S={g:'Todos',d:'',y:'',dir:'',act:''};$('dec').value='';$('yr').value='';chips();render()};
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;
+ const o=(a,t)=>`<option value="">${t}</option>`+a.map(v=>`<option>${v}</option>`).join('');
+ $('dec').innerHTML=o([...new Set(D.map(x=>x.d))].sort(),'Todas as décadas');$('yr').innerHTML=o([...new Set(D.map(x=>x.dt.slice(0,4)))].sort(),'Ano em que assistiu');
+ $('dec').onchange=e=>{S.d=e.target.value;render()};$('yr').onchange=e=>{S.y=e.target.value;render()};chips();render()})
+ .catch(()=>$('dna').textContent='Não foi possível carregar data.json. Abra pelo endereço do GitHub Pages.');
+</script><script>
+const L={'metropolis':'metropolis.jpg','tres-homens':'3 homens em conflito.jpg','poderoso-chefao':'pc1.jpg','blade-runner':'bd.jpg','clube-da-luta':'fight-club.jpg'};
+fetch('data/frames.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>document.querySelectorAll('.fr').forEach(f=>{
+ const im=f.querySelector('img'),s=f.dataset.slug,src=[L[s]&&encodeURI(L[s]),'frames/'+s+'.jpg',m[s]].filter(Boolean);let k=0;
+ im.onload=()=>f.classList.add('ok');im.onerror=()=>{k++;k<src.length?im.src=src[k]:im.remove()};
+ src.length?im.src=src[0]:im.remove()}));
+</script>
+</body></html>
